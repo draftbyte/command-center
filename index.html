@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DraftByte Command Center</title>
+<!-- FOUC guard: blocking script sets the theme before first paint (DS §5).
+     Dark-first: no stored choice + no light OS preference = Ink Night. -->
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('cc-theme'); } catch (e) {}
+  if (t !== 'dark' && t !== 'light') {
+    t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -19,6 +31,7 @@
     <span id="account" class="mono ink-soft">—</span>
     <span class="clock-chip" title="Local time">🕐 <span id="clock" class="mono">--:--:--</span></span>
     <span id="data-age" class="age-chip" title="Freshness of GitHub state data">syncing…</span>
+    <button id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch dark / light theme">theme</button>
   </div>
 </header>
 
@@ -33,15 +46,15 @@
       </div>
     </div>
     <div class="state-legend" role="list" aria-label="State colors">
-      <span role="listitem" class="legend-item"><i class="state-swatch" style="background:#6c4df6"></i> orchestrating</span>
-      <span role="listitem" class="legend-item"><i class="state-swatch" style="background:#6c4df6"></i> thinking</span>
-      <span role="listitem" class="legend-item"><i class="state-swatch" style="background:#d8f34e"></i> writing</span>
-      <span role="listitem" class="legend-item"><i class="state-swatch" style="background:#ff8a3d"></i> testing</span>
-      <span role="listitem" class="legend-item"><i class="state-swatch" style="background:#ff8a3d"></i> debugging</span>
-      <span role="listitem" class="legend-item"><i class="state-swatch" style="background:#ff6b9a"></i> reviewing</span>
-      <span role="listitem" class="legend-item"><i class="state-swatch" style="background:#ff6b9a"></i> done</span>
-      <span role="listitem" class="legend-item"><i class="state-swatch" style="background:#55504a"></i> idle</span>
-      <span role="listitem" class="legend-item"><i class="state-swatch" style="background:#e8452c"></i> error</span>
+      <span role="listitem" class="legend-item"><i class="state-swatch st-orchestrating" aria-hidden="true"></i> orchestrating</span>
+      <span role="listitem" class="legend-item"><i class="state-swatch st-thinking" aria-hidden="true"></i> thinking</span>
+      <span role="listitem" class="legend-item"><i class="state-swatch st-writing" aria-hidden="true"></i> writing</span>
+      <span role="listitem" class="legend-item"><i class="state-swatch st-testing" aria-hidden="true"></i> testing</span>
+      <span role="listitem" class="legend-item"><i class="state-swatch st-debugging" aria-hidden="true"></i> debugging</span>
+      <span role="listitem" class="legend-item"><i class="state-swatch st-reviewing" aria-hidden="true"></i> reviewing</span>
+      <span role="listitem" class="legend-item"><i class="state-swatch st-done" aria-hidden="true"></i> done</span>
+      <span role="listitem" class="legend-item"><i class="state-swatch st-idle" aria-hidden="true"></i> idle</span>
+      <span role="listitem" class="legend-item"><i class="state-swatch st-error" aria-hidden="true"></i> error</span>
     </div>
     <div class="canvas-frame">
       <canvas id="office" tabindex="0" role="application"
@@ -68,6 +81,11 @@
   </section>
 </main>
 
+<footer class="site-footer">
+  <p class="mono">DraftByte Command Center — static site, data synced by CI every 5 minutes. Agent states may be inferred from logs, never fabricated live.</p>
+  <p class="mono"><a href="https://github.com/draftbyte">github.com/draftbyte</a></p>
+</footer>
+
 <div id="sheet" class="sheet" hidden>
   <div class="sheet-overlay"></div>
   <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1">
@@ -78,11 +96,6 @@
     <div id="sheet-body"></div>
   </div>
 </div>
-
-<footer class="site-footer">
-  <p class="mono">DraftByte Command Center — static site, data synced by CI every 5 minutes. Agent states may be inferred from logs, never fabricated live.</p>
-  <p class="mono"><a href="https://github.com/draftbyte">github.com/draftbyte</a></p>
-</footer>
 
 <script src="app.js"></script>
 </body>

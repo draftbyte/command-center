@@ -3,6 +3,7 @@
 
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -217,6 +218,91 @@ class SnapshotCLITests(unittest.TestCase):
             self.assertEqual(rc, 0)
             for p in ["data/state.json", "data/agents.json", "index.html", "style.css", "app.js"]:
                 self.assertTrue(os.path.isfile(os.path.join(out, p)), p)
+
+
+class DesignSystemTokenComplianceTests(unittest.TestCase):
+    """DS v2 acceptance checks (DESIGN_SYSTEM.md §10) — static analysis of
+    style.css / index.html / app.js. These guard the token architecture:
+    dark-first Ink Night, lime signature, fluid type scale, 4px spacing."""
+
+    @classmethod
+    def setUpClass(cls):
+        root = os.path.dirname(os.path.abspath(__file__))
+        with open(os.path.join(root, "style.css"), encoding="utf-8") as f:
+            cls.css = f.read()
+        with open(os.path.join(root, "index.html"), encoding="utf-8") as f:
+            cls.html = f.read()
+        with open(os.path.join(root, "app.js"), encoding="utf-8") as f:
+            cls.js = f.read()
+
+    def test_dark_first_ink_night_root(self):
+        # :root = dark Ink Night; light is the override, not the default.
+        self.assertIn("#141310", self.css)                    # --night-bg
+        self.assertLess(
+            self.css.index("#141310"),
+            self.css.index('[data-theme="light"] {', self.css.index("--night-bg")),
+        )
+        self.assertIn("@media (prefers-color-scheme: light)", self.css)
+
+    def test_theme_attribute_toggle_and_fouc_guard(self):
+        self.assertIn('data-theme', self.html)
+        self.assertIn("localStorage", self.html)              # persisted choice
+        self.assertIn("prefers-color-scheme", self.html)      # FOUC-safe default
+        self.assertIn("theme-toggle", self.html)
+        self.assertIn("initThemeToggle", self.js)
+
+    def test_lime_signature_and_no_lime_text_on_dark(self):
+        self.assertIn("--accent: var(--lime-raw)", self.css)  # signature accent
+        self.assertIn("--accent-ink:", self.css)              # dark label on lime fill
+        # brand mark + lime fills must use --accent-ink, never lime-colored text
+        self.assertNotIn("color: var(--accent)", self.css.replace("background: var(--accent)", ""))
+
+    def test_fluid_type_scale_only(self):
+        # Every font-size must use a --text-* clamp token; no ad-hoc rem steps.
+        for m in re.finditer(r"font-size:\s*([^;]+);", self.css):
+            self.assertIn("var(--text-", m.group(1), m.group(0))
+        # the old near-duplicate steps must survive only inside clamp() definitions
+        for dup in (".72rem", ".75rem", ".78rem", ".85rem", ".88rem", "1.02rem"):
+            for line in self.css.splitlines():
+                if dup in line and "clamp(" not in line and "--text-" not in line:
+                    self.fail(f"ad-hoc size step {dup} outside token sheet: {line.strip()}")
+
+    def test_spacing_scale_no_sub4px_steps(self):
+        for bad in ("0.05rem", ".05rem", ".12rem", ".18rem", ".15rem", "2px;", "1px;"):
+            self.assertNotIn("padding: " + bad, self.css)
+        for m in re.finditer(r":\s*(\d*\.?\d+)rem", self.css):
+            line = self.css[self.css.rfind("\n", 0, m.start()) + 1:m.end()]
+            if "vw" in line or "clamp(" in line:
+                continue  # fluid type slopes mix vw with rem, not spacing steps
+            val = float(m.group(1))
+            self.assertGreaterEqual(val, 0.25, f"sub-4px step {m.group(0)}")
+        self.assertIn("gap: var(--space-4)", self.css)        # panel gaps >= 24px
+        self.assertIn("gap: var(--space-4)", self.css[self.css.index(".catalog"):])
+
+    def test_tabular_nums_on_numeric_data(self):
+        self.assertIn("font-variant-numeric: tabular-nums", self.css)
+
+    def test_polish_layer_present(self):
+        self.assertIn("::selection", self.css)
+        self.assertIn(":focus-visible", self.css)
+        self.assertIn("scrollbar-width: thin", self.css)
+        self.assertIn("prefers-reduced-motion", self.css)
+        self.assertIn("letter-spacing: 0.08em", self.css)     # caps labels positive tracking
+
+    def test_violet_reserved_for_orchestration_semantics(self):
+        # violet appears only in token definitions, legend swatches, focus/link rules
+        self.assertIn("st-orchestrating", self.css)
+        self.assertIn("st-thinking", self.css)
+
+    def test_canvas_reads_tokens(self):
+        self.assertIn("applyThemeTokens", self.js)
+        self.assertIn("cssVar('--accent'", self.js)
+
+    def test_no_raw_hex_after_base_section(self):
+        base = self.css.index("/* ---------- Base")
+        body = self.css[base:]
+        hexes = re.findall(r"#[0-9a-fA-F]{3,8}\b", body)
+        self.assertEqual(hexes, [], f"raw hex outside tokens: {hexes}")
 
 
 if __name__ == "__main__":

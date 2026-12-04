@@ -102,6 +102,63 @@ function esc(s) {
 
 function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 
+/* ============ Theme (DS v2: dark-first Ink Night + light override) ============ */
+function cssVar(name, fallback) {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return v || fallback;
+}
+
+/* Canvas constants read the SAME tokens the stylesheet uses (DS §1: one
+   token source). Called at boot and on theme change; never breaks rendering
+   because every read has a hardcoded fallback. */
+function applyThemeTokens() {
+  const violet = cssVar('--violet', '#a08bff');
+  const lime = cssVar('--accent', '#d8f34e');
+  const tangerine = cssVar('--tangerine', '#ff9d5c');
+  const pink = cssVar('--pink', '#ff8fb0');
+  const error = cssVar('--error', '#ff7a5c');
+  const muted = cssVar('--ink-muted', '#b3ac9e');
+  const paper = cssVar('--paper', '#faf6ed');
+  STATE_MODEL.orchestrating.color = violet;
+  STATE_MODEL.thinking.color = violet;
+  STATE_MODEL.writing.color = lime;
+  STATE_MODEL.testing.color = tangerine;
+  STATE_MODEL.debugging.color = tangerine;
+  STATE_MODEL.reviewing.color = pink;
+  STATE_MODEL.done.color = pink;
+  STATE_MODEL.idle.color = muted;
+  STATE_MODEL.error.color = error;
+  UNKNOWN_MODEL.color = paper;
+  for (const room of ROOMS) {
+    if (room.name === 'Command Desk' || room.name === 'Research Desk') room.color = violet;
+    else if (room.name === 'Code Bay') room.color = lime;
+    else if (room.name === 'Test Rig') room.color = tangerine;
+    else if (room.name === 'Review Board') room.color = pink;
+    else if (room.name === 'Ops Pit') room.color = error;
+    else room.color = muted;
+  }
+  FIDELITY_MARKS.verified.canvas.color = paper;
+  FIDELITY_MARKS.inferred.canvas.color = violet;
+  FIDELITY_MARKS.simulated.canvas.color = tangerine;
+}
+
+function initThemeToggle() {
+  const btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+  const sync = () => {
+    btn.textContent = document.documentElement.getAttribute('data-theme') === 'light'
+      ? 'dark mode' : 'light mode';
+  };
+  btn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('cc-theme', next); } catch (e) { /* private mode */ }
+    sync();
+    document.dispatchEvent(new CustomEvent('cc-themechange'));
+  });
+  sync();
+}
+
 function easeInOutQuad(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 
 function shade(hex, pct) {
@@ -224,9 +281,8 @@ function renderTimeline(state, now) {
 /* ============ Agent fidelity badges (§2b canonical) ============ */
 function fidelityBadge(agent) {
   const f = agent.fidelity || 'inferred';
-  const mark = FIDELITY_MARKS[f] || FIDELITY_MARKS.inferred;
   const label = f === 'simulated' ? 'SIMULATED' : esc(f);
-  return `<span class="badge-status fidelity-ring ${esc(f)}" style="${mark.css}" title="fidelity: ${esc(f)}">${label}</span>`;
+  return `<span class="badge-status fidelity-ring ${esc(f)}" title="fidelity: ${esc(f)}">${label}</span>`;
 }
 
 /* ============ Isometric canvas office ============ */
@@ -1272,6 +1328,19 @@ async function refreshData(office) {
 async function main() {
   tickClock();
   setInterval(tickClock, 1000);
+
+  // DS v2: resolve canvas constants from the token sheet, wire the theme toggle.
+  applyThemeTokens();
+  initThemeToggle();
+  document.addEventListener('cc-themechange', () => {
+    applyThemeTokens();
+    if (window.__office) {
+      window.__office.layoutWorkstations();
+      window.__office.retargetSprites();
+      window.__office.drawFrame();
+      renderHud(window.__office.agents, window.__office.hiddenAgents, window.__office.hiddenCount);
+    }
+  });
 
   const forceFile = new URLSearchParams(location.search).get('source') === 'file';
   const [state, workerAgents, fileAgents] = await Promise.all([
