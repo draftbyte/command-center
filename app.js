@@ -7,7 +7,7 @@
 /* ============ CONFIG ============ */
 const CONFIG = {
   // Live agent events Worker URL (filled by parent when the Worker exists).
-  AGENTS_WORKER_URL: null, // e.g. 'https://agents-worker.example.workers.dev/events'
+  AGENTS_WORKER_URL: 'https://cc-collector.draftbyte.workers.dev/state',
   STATE_URL: 'data/state.json',
   AGENTS_FALLBACK_URL: 'data/agents.json',
   STALE_MINUTES: 20,          // age-chip turns tangerine past this
