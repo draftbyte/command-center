@@ -7,10 +7,11 @@
   --lime: #d8f34e;
   --tangerine: #ff8a3d;
   --pink: #ff6b9a;
+  --error-red: #e8452c;
   --charcoal: #201d18;
   --radius: 16px;
   --border: 2px solid var(--ink);
-  --shadow: 6px 6px 0 var(--ink);
+  --shadow: 4px 4px 0 var(--ink);   /* collision fix: was 6px */
   --shadow-sm: 3px 3px 0 var(--ink);
 }
 
@@ -31,7 +32,8 @@ html, body {
 .ink-soft { color: var(--ink-soft); }
 
 a { color: var(--violet); font-weight: 700; text-decoration-thickness: 2px; }
-a:focus-visible, button:focus-visible, canvas:focus-visible {
+a:focus-visible, button:focus-visible, canvas:focus-visible,
+.hud-chip:focus-visible, .sheet-panel:focus-visible {
   outline: 3px solid var(--violet);
   outline-offset: 3px;
 }
@@ -39,6 +41,16 @@ a:focus-visible, button:focus-visible, canvas:focus-visible {
 h1, h2 { font-family: 'Archivo Black', sans-serif; text-transform: uppercase; letter-spacing: .02em; margin: 0; }
 h1 { font-size: clamp(1.15rem, 3.5vw, 1.9rem); }
 h2 { font-size: clamp(1rem, 2.5vw, 1.4rem); margin-bottom: .5rem; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
 
 /* ============ Header ============ */
 .site-header {
@@ -73,16 +85,39 @@ h2 { font-size: clamp(1rem, 2.5vw, 1.4rem); margin-bottom: .5rem; }
 .age-chip[data-stale="false"] { background: var(--paper); }
 .age-chip[data-fresh="true"] { background: var(--pink); }
 
+/* 768px: header stays one row, meta shrinks (audit #9 fix) */
+@media (max-width: 768px) {
+  .site-header { flex-wrap: nowrap; padding: .8rem 1rem; }
+  .brand { min-width: 0; }
+  .brand h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 1rem; }
+  .header-meta { flex-wrap: nowrap; min-width: 0; font-size: .8rem; }
+  .header-meta > * { white-space: nowrap; }
+}
+
 /* ============ Layout ============ */
 main { max-width: 1080px; margin: 0 auto; padding: 1.25rem; display: grid; gap: 2rem; }
+main > section { min-width: 0; } /* grid items: allow shrink below aspect-ratio min-content */
 .section-head { display: flex; flex-wrap: wrap; gap: .75rem; align-items: baseline; justify-content: space-between; }
 
-.legend { display: flex; gap: .75rem; flex-wrap: wrap; font-size: .78rem; }
-.legend-item { display: inline-flex; align-items: center; gap: .3rem; font-family: 'Space Mono', monospace; }
-.dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 2px solid var(--ink); }
-.dot.verified { background: var(--lime); }
-.dot.inferred { background: var(--paper); }
-.dot.simulated { background: var(--tangerine); border-style: dashed; }
+/* ============ §2b canonical fidelity rings (legend = literal preview of canvas mark) ============ */
+.legend { display: flex; gap: .75rem; flex-wrap: wrap; font-size: .8rem; }
+.legend-item { display: inline-flex; align-items: center; gap: .35rem; font-family: 'Space Mono', monospace; }
+.fidelity-ring {
+  display: inline-block;
+  border: 2.5px solid var(--ink);
+  background: transparent;
+  flex: none;
+}
+/* Ring geometry only for legend preview dots — badges keep their pill shape (§2b). */
+.legend-item .fidelity-ring {
+  width: 14px; height: 14px; border-radius: 50%;
+}
+.fidelity-ring.verified { border-color: var(--paper); box-shadow: 0 0 0 1px var(--ink-soft); }
+.fidelity-ring.inferred { border-color: var(--violet); }
+.fidelity-ring.simulated { border-style: dashed; border-color: var(--tangerine); }
+
+.state-legend { display: flex; gap: .6rem .75rem; flex-wrap: wrap; font-size: .8rem; margin-top: .5rem; }
+.state-swatch { width: 12px; height: 12px; border-radius: 3px; border: 2px solid var(--ink); display: inline-block; }
 
 /* ============ Canvas ============ */
 .canvas-frame {
@@ -93,7 +128,13 @@ main { max-width: 1080px; margin: 0 auto; padding: 1.25rem; display: grid; gap: 
   box-shadow: var(--shadow);
   overflow: hidden;
 }
-#office { display: block; width: 100%; height: 60vh; min-height: 340px; touch-action: none; }
+/* Per-tier aspect ratios (§3); JS mirrors the same tiers from container width. */
+#office { display: block; width: 100%; height: 100%; touch-action: none; }
+.tier-S .canvas-frame { aspect-ratio: 4 / 3; min-height: 300px; max-height: 55vh; }
+.tier-M .canvas-frame { aspect-ratio: 16 / 9; min-height: 340px; }
+.tier-L .canvas-frame { aspect-ratio: 16 / 8; max-height: 520px; }
+.canvas-frame { aspect-ratio: 16 / 8; max-height: 520px; width: 100%; }
+
 .canvas-empty {
   position: absolute;
   inset: 0;
@@ -104,10 +145,93 @@ main { max-width: 1080px; margin: 0 auto; padding: 1.25rem; display: grid; gap: 
   text-align: center;
   color: var(--paper);
   padding: 1rem;
+  pointer-events: none;
 }
 .canvas-empty .empty-title { font-family: 'Archivo Black', sans-serif; font-size: 1.3rem; color: var(--lime); margin: 0 0 .5rem; }
 .canvas-empty p { max-width: 32rem; font-size: .85rem; }
 .hidden { display: none !important; }
+
+/* ============ HUD chip strip (§4g) ============ */
+.agent-hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: .75rem;
+}
+.hud-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+  border: var(--border);
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+  padding: .3rem .8rem;
+  font: inherit;
+  font-size: .8rem;
+  cursor: pointer;
+  transition: transform .12s ease;
+}
+.hud-chip:hover, .hud-chip:focus-visible { transform: translate(-1px, -1px); }
+.hud-chip .hud-name { font-weight: 700; font-size: .8rem; }
+.hud-chip .hud-state, .hud-chip .hud-dur { font-size: .8rem; }
+.hud-chip .hud-state { text-transform: uppercase; }
+.hud-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); display: inline-block; flex: none; }
+.hud-chip.hud-more { background: var(--charcoal); color: var(--paper); }
+.hud-empty { min-height: 44px; display: inline-flex; align-items: center; font-size: .8rem; }
+
+/* ============ Bottom sheet ============ */
+.sheet { position: fixed; inset: 0; z-index: 50; }
+.sheet-overlay { position: absolute; inset: 0; background: rgba(25,23,19,.55); }
+.sheet-panel {
+  position: absolute;
+  background: var(--paper);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1rem 1.1rem;
+  overflow: auto;
+  max-height: 80vh;
+  min-height: 180px;
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.sheet-head h3 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 1.05rem; }
+.sheet-close {
+  min-width: 44px; min-height: 44px;
+  border: var(--border); background: var(--paper); border-radius: 10px;
+  font-size: 1rem; cursor: pointer; box-shadow: var(--shadow-sm);
+}
+.sheet-row { display: flex; align-items: center; gap: .5rem; margin-top: .5rem; font-size: .9rem; }
+.sheet-state { font-weight: 700; text-transform: uppercase; font-size: .85rem; }
+.sheet-task { font-size: .8rem; margin: .4rem 0 .8rem; }
+.sheet-h { font-size: .85rem; text-transform: uppercase; font-family: 'Archivo Black', sans-serif; margin: .75rem 0 .5rem; }
+.sheet-empty { font-size: .8rem; color: var(--ink-soft); }
+.sheet-hidden { list-style: none; padding: 0; margin: .5rem 0; display: grid; gap: .4rem; font-size: .85rem; }
+
+/* Horizontal per-run stage stepper (time lives here, §2c) */
+.stepper { display: flex; flex-wrap: wrap; gap: .5rem; }
+.step {
+  border: var(--border); border-radius: 10px; background: var(--paper);
+  box-shadow: var(--shadow-sm);
+  padding: .45rem .7rem;
+  display: flex; flex-direction: column; gap: .15rem;
+  min-height: 44px; font-size: .8rem;
+}
+.step-kind { font-family: 'Archivo Black', sans-serif; text-transform: uppercase; font-size: .8rem; }
+.step-when, .step-repo { font-size: .8rem; color: var(--ink-soft); }
+.step-fail { border-left: 4px solid var(--tangerine); }
+.step-fail .step-kind { color: var(--tangerine); }
+
+@media (min-width: 901px) {
+  .sheet .sheet-panel { position: absolute; top: 1rem; right: 1rem; bottom: 1rem; left: auto; width: 380px; max-height: none; overflow: auto; }
+}
+@media (min-width: 481px) and (max-width: 900px) {
+  .sheet .sheet-panel { top: 50%; left: 50%; transform: translate(-50%, -50%); width: 480px; bottom: auto; max-height: 80vh; }
+}
+@media (max-width: 480px) {
+  .sheet .sheet-panel { left: 0; right: 0; bottom: 0; top: auto; width: 100%; max-height: 80vh; border-radius: var(--radius) var(--radius) 0 0; }
+}
 
 /* ============ Timeline ============ */
 .timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
@@ -122,13 +246,20 @@ main { max-width: 1080px; margin: 0 auto; padding: 1.25rem; display: grid; gap: 
   gap: .5rem .9rem;
   align-items: baseline;
   font-size: .88rem;
+  border-left-width: 4px;
 }
-.timeline .tl-when { color: var(--ink-soft); font-family: 'Space Mono', monospace; font-size: .75rem; }
-.timeline .tl-repo { font-family: 'Space Mono', monospace; background: var(--lime); border: 2px solid var(--ink); border-radius: 999px; padding: .05rem .55rem; font-size: .75rem; }
-.timeline .tl-kind { font-family: 'Archivo Black', sans-serif; font-size: .72rem; text-transform: uppercase; }
+.timeline .tl-when { color: var(--ink-soft); font-family: 'Space Mono', monospace; font-size: .8rem; visibility: hidden; }
+.timeline li:hover .tl-when, .timeline li .tl-when.tl-recent, .timeline li.tl-agent .tl-when { visibility: visible; }
+.timeline .tl-repo { font-family: 'Space Mono', monospace; background: var(--lime); border: 2px solid var(--ink); border-radius: 999px; padding: .05rem .55rem; font-size: .8rem; }
+.timeline .tl-kind { font-family: 'Archivo Black', sans-serif; font-size: .8rem; text-transform: uppercase; }
+/* hierarchy (audit #14) */
+.timeline li.tl-alert { border-left: 4px solid var(--tangerine); }
+.timeline li.tl-alert .tl-kind { color: var(--tangerine); font-weight: 700; }
+.timeline li.tl-agent { border-left: 4px solid var(--violet); }
+.tier-L .timeline { grid-template-columns: 1fr 1fr; }
 
 /* ============ Catalog ============ */
-.totals { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; font-size: .78rem; }
+.totals { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; font-size: .8rem; }
 .totals span { border: var(--border); background: var(--paper); border-radius: 999px; padding: .25rem .7rem; box-shadow: var(--shadow-sm); }
 .totals span b { font-family: 'Archivo Black', sans-serif; }
 
@@ -144,12 +275,12 @@ main { max-width: 1080px; margin: 0 auto; padding: 1.25rem; display: grid; gap: 
   gap: .55rem;
   transition: transform .12s ease;
 }
-.repo-card:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--ink); }
+.repo-card:hover, .repo-card:focus-within { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
 .repo-card h3 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 1.02rem; }
-.repo-card h3 a { color: var(--ink); text-decoration: none; }
+.repo-card h3 a { color: var(--ink); text-decoration: none; display: inline-block; padding: 10px 8px; min-height: 44px; margin: -10px -8px; }
 .repo-card h3 a:hover { color: var(--violet); }
 .repo-card .desc { color: var(--ink-soft); font-size: .85rem; margin: 0; min-height: 2.4em; }
-.repo-card .meta { display: flex; flex-wrap: wrap; gap: .4rem; font-size: .75rem; }
+.repo-card .meta { display: flex; flex-wrap: wrap; gap: .4rem; font-size: .8rem; }
 
 .chip, .pill {
   display: inline-flex;
@@ -157,9 +288,9 @@ main { max-width: 1080px; margin: 0 auto; padding: 1.25rem; display: grid; gap: 
   gap: .3rem;
   border: 2px solid var(--ink);
   border-radius: 999px;
-  padding: .12rem .55rem;
+  padding: .18rem .6rem;
   font-family: 'Space Mono', monospace;
-  font-size: .72rem;
+  font-size: .8rem;
 }
 .chip.lang { background: var(--pink); }
 .pill.ci-pass { background: var(--lime); }
@@ -167,42 +298,46 @@ main { max-width: 1080px; margin: 0 auto; padding: 1.25rem; display: grid; gap: 
 .pill.ci-none { background: var(--paper); color: var(--ink-soft); }
 .chip.topics { background: var(--paper); color: var(--ink-soft); }
 .chip.stars { background: var(--lime); }
-.release-line { font-size: .75rem; font-family: 'Space Mono', monospace; color: var(--ink-soft); }
+.release-line { font-size: .8rem; font-family: 'Space Mono', monospace; color: var(--ink-soft); }
 
-/* Status badges for agents (reused on canvas overlays / timeline) */
+/* Status badges (§2b canonical ring rendering) */
 .badge-status {
-  border: var(--border);
+  border: 2px solid var(--ink);
   border-radius: 6px;
-  padding: .1rem .45rem;
+  padding: .18rem .55rem;
   font-family: 'Space Mono', monospace;
-  font-size: .72rem;
+  font-size: .8rem;
   display: inline-block;
+  color: var(--ink);
 }
-.badge-fidelity-verified { background: var(--lime); }
-.badge-fidelity-inferred { background: var(--paper); }
-.badge-fidelity-simulated { background: transparent; border-style: dashed; color: var(--ink-soft); }
+.badge-status.fidelity-ring.simulated { background: transparent; }
 
-/* ============ Footer ============ */
+/* ============ Footer (44px targets, audit #12) ============ */
 .site-footer {
   border-top: var(--border);
   padding: 1.25rem;
   text-align: center;
-  font-size: .75rem;
+  font-size: .8rem;
   color: var(--ink-soft);
   display: grid;
   gap: .3rem;
 }
+.site-footer a, .timeline .tl-repo {
+  display: inline-block;
+}
+.site-footer a { padding: 10px 8px; min-height: 44px; }
 
-/* ============ Responsive — no overflow at 390px ============ */
+/* ============ Responsive ============ */
 @media (max-width: 480px) {
   main { padding: .9rem; gap: 1.4rem; }
-  .site-header { padding: .8rem 1rem; }
-  .header-meta { font-size: .72rem; }
-  #office { height: 48vh; min-height: 280px; }
+  .site-header { padding: .8rem 1rem; flex-wrap: wrap; } /* Tier S: brand + meta stack (§3) */
+  .header-meta { font-size: .75rem; }
   .catalog { grid-template-columns: 1fr; }
   .timeline li { padding: .6rem .75rem; }
+  /* Tier S: single-column chip strip (§3) */
+  .agent-hud { flex-direction: column; align-items: stretch; }
+  .hud-chip { width: 100%; justify-content: flex-start; }
 }
-/* Fixed-width layout containers are avoided entirely; canvas resizes via JS. */
 
 /* ============ Motion safety ============ */
 @media (prefers-reduced-motion: reduce) {

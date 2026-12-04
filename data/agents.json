@@ -1,0 +1,15 @@
+{
+  "schema": "command-center.agents/v1",
+  "generated_at": "2026-12-04T06:00:00Z",
+  "agents": [
+    {"agent_id": "supervisor", "delegation_id": "-", "task_title": "Hermes supervisor (orchestrator)", "state": "orchestrating", "fidelity": "verified", "detail": {"summary_snippet": "0 active subagent transcripts seen"}, "since": "2026-12-04T13:16:27+0800"},
+    {"agent_id": "writer-1", "task_title": "Drafting release notes", "state": "writing", "fidelity": "inferred", "since": "2026-12-04T12:40:00+0800"},
+    {"agent_id": "tester-2", "task_title": "Running QA suite", "state": "testing", "fidelity": "inferred", "since": "2026-12-04T13:00:00+0800"},
+    {"agent_id": "debugger-3", "task_title": "Chasing flaky test", "state": "debugging", "fidelity": "simulated", "since": "2026-12-04T12:55:00+0800"},
+    {"agent_id": "reviewer-4", "task_title": "Reviewing PR #42", "state": "reviewing", "fidelity": "inferred", "since": "2026-12-04T13:05:00+0800"},
+    {"agent_id": "fixer-5", "task_title": "CI red on main", "state": "error", "fidelity": "verified", "since": "2026-12-04T13:10:00+0800"},
+    {"agent_id": "idler-6", "task_title": "Awaiting delegation", "state": "idle", "fidelity": "inferred", "since": "2026-12-04T11:00:00+0800"},
+    {"agent_id": "closer-7", "task_title": "Shipped v1.2", "state": "done", "fidelity": "verified", "since": "2026-12-04T12:20:00+0800"},
+    {"agent_id": "mystery-8", "task_title": "Unknown reporter", "state": "quantum", "fidelity": "inferred", "since": "2026-12-04T12:30:00+0800"}
+  ]
+}
