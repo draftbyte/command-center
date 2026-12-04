@@ -1,70 +1,169 @@
 {
   "schema": "command-center.state/v1",
-  "generated_at": "2026-12-04T03:28:47.680863Z",
+  "generated_at": "2026-12-04T04:01:45.352939Z",
   "account": {
     "login": "draftbyte",
     "name": "DraftByte"
   },
   "repos": [
     {
-      "name": "commandcenter",
-      "description": "Personal GitHub Command Center & Live AI Agent Workspace",
-      "language": "JavaScript",
-      "topics": [
-        "dashboard",
-        "agents"
-      ],
-      "stars": 3,
-      "forks": 0,
-      "pushed_at": "2026-12-03T10:00:00Z",
-      "open_issues": 2,
-      "releases": {
-        "count": 1,
-        "latest": {
-          "tag": "v0.1.0",
-          "published_at": "2026-12-02T09:00:00Z"
-        }
-      },
-      "ci": {
-        "last_run": {
-          "status": "completed",
-          "conclusion": "success",
-          "created_at": "2026-12-03T09:30:00Z"
-        }
-      }
-    },
-    {
-      "name": "draftbyte-cli",
-      "description": "CLI companion for DraftByte",
+      "name": "command-center",
+      "description": "Personal GitHub command center & live AI agent workspace for draftbyte",
       "language": "Python",
-      "topics": [
-        "cli"
-      ],
-      "stars": 7,
-      "forks": 1,
-      "pushed_at": "2026-12-01T18:20:00Z",
+      "topics": [],
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-12-04T03:58:10Z",
       "open_issues": 0,
       "releases": {
         "count": 0,
         "latest": null
       },
       "ci": {
-        "last_run": {
-          "status": "completed",
-          "conclusion": "failure",
-          "created_at": "2026-12-01T19:00:00Z"
-        }
+        "last_run": null
       }
     },
     {
-      "name": "agents-worker",
-      "description": "",
-      "language": "",
+      "name": "draftby-website",
+      "description": "DraftByte project showcase site \u2014 source + GitHub Pages",
+      "language": "Python",
       "topics": [],
       "stars": 0,
       "forks": 0,
-      "pushed_at": null,
-      "open_issues": 1,
+      "pushed_at": "2026-12-04T01:57:33Z",
+      "open_issues": 0,
+      "releases": {
+        "count": 0,
+        "latest": null
+      },
+      "ci": {
+        "last_run": null
+      }
+    },
+    {
+      "name": "draftbyte",
+      "description": "Small offline CLI tools: AI drafts, honest human audit. Self-reported provenance, checkable records.",
+      "language": "Python",
+      "topics": [
+        "ai-transparency",
+        "cli",
+        "minimalist",
+        "offline-tools",
+        "provenance",
+        "python",
+        "termux"
+      ],
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-12-04T00:30:17Z",
+      "open_issues": 0,
+      "releases": {
+        "count": 1,
+        "latest": {
+          "tag": "v1.0.0",
+          "published_at": "2026-12-03T21:13:43Z"
+        }
+      },
+      "ci": {
+        "last_run": null
+      }
+    },
+    {
+      "name": "envsync",
+      "description": "Compare .env files and fail CI on drift. Zero dependencies, exact line numbers for malformed input.",
+      "language": "Python",
+      "topics": [
+        "ci",
+        "cli",
+        "configuration",
+        "devops",
+        "dotenv",
+        "python"
+      ],
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-12-04T00:56:11Z",
+      "open_issues": 0,
+      "releases": {
+        "count": 1,
+        "latest": {
+          "tag": "v0.1.0",
+          "published_at": "2026-12-04T00:29:22Z"
+        }
+      },
+      "ci": {
+        "last_run": null
+      }
+    },
+    {
+      "name": "plainaudit",
+      "description": "Offline review aid: hashes, risky-pattern findings and a CHECKED checklist for a directory. Not a security verdict.",
+      "language": "Python",
+      "topics": [
+        "ai-transparency",
+        "audit",
+        "cli",
+        "code-review",
+        "python",
+        "security-tools"
+      ],
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-12-04T00:35:24Z",
+      "open_issues": 0,
+      "releases": {
+        "count": 1,
+        "latest": {
+          "tag": "v0.1.0",
+          "published_at": "2026-12-04T00:29:19Z"
+        }
+      },
+      "ci": {
+        "last_run": null
+      }
+    },
+    {
+      "name": "pocketbox",
+      "description": "Read-only system snapshot for small machines: memory, disks, processes, ports, git context.",
+      "language": "Python",
+      "topics": [
+        "cli",
+        "devtools",
+        "monitoring",
+        "python",
+        "sysadmin",
+        "termux"
+      ],
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-12-04T00:29:14Z",
+      "open_issues": 0,
+      "releases": {
+        "count": 1,
+        "latest": {
+          "tag": "v0.1.0",
+          "published_at": "2026-12-04T00:29:16Z"
+        }
+      },
+      "ci": {
+        "last_run": null
+      }
+    },
+    {
+      "name": "starter-landing",
+      "description": "Single-file landing page template: no build step, accessible, dark mode, deploy anywhere.",
+      "language": "HTML",
+      "topics": [
+        "html-template",
+        "landing-page",
+        "no-dependencies",
+        "static-site",
+        "web-template"
+      ],
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-12-04T00:28:57Z",
+      "open_issues": 0,
       "releases": {
         "count": 0,
         "latest": null
@@ -75,8 +174,8 @@
     }
   ],
   "totals": {
-    "repos": 3,
-    "commits_30d": 14,
-    "releases": 1
+    "repos": 7,
+    "commits_30d": 0,
+    "releases": 4
   }
 }
