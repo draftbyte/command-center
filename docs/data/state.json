@@ -1,6 +1,6 @@
 {
   "schema": "command-center.state/v1",
-  "generated_at": "2026-12-04T06:02:35.052641Z",
+  "generated_at": "2026-12-04T07:18:18.923835Z",
   "account": {
     "login": "draftbyte",
     "name": "DraftByte"
@@ -9,11 +9,11 @@
     {
       "name": "command-center",
       "description": "Personal GitHub command center & live AI agent workspace for draftbyte",
-      "language": "Python",
+      "language": "JavaScript",
       "topics": [],
       "stars": 0,
       "forks": 0,
-      "pushed_at": "2026-12-04T05:57:38Z",
+      "pushed_at": "2026-12-04T06:33:13Z",
       "open_issues": 0,
       "releases": {
         "count": 0,
@@ -23,7 +23,39 @@
         "last_run": {
           "status": "in_progress",
           "conclusion": null,
-          "created_at": "2026-12-04T06:02:26Z"
+          "created_at": "2026-12-04T07:18:03Z"
+        }
+      }
+    },
+    {
+      "name": "deadlink",
+      "description": "Zero-dependency broken-link checker for Markdown/HTML, built for CI",
+      "language": "Python",
+      "topics": [
+        "ci",
+        "cli",
+        "devtools",
+        "link-checker",
+        "markdown",
+        "offline-first",
+        "python"
+      ],
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-12-04T06:49:04Z",
+      "open_issues": 0,
+      "releases": {
+        "count": 1,
+        "latest": {
+          "tag": "v0.1.0",
+          "published_at": "2026-12-04T06:49:05Z"
+        }
+      },
+      "ci": {
+        "last_run": {
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-04T06:49:09Z"
         }
       }
     },
@@ -34,7 +66,7 @@
       "topics": [],
       "stars": 0,
       "forks": 0,
-      "pushed_at": "2026-12-04T05:28:43Z",
+      "pushed_at": "2026-12-04T07:14:10Z",
       "open_issues": 0,
       "releases": {
         "count": 0,
@@ -44,7 +76,7 @@
         "last_run": {
           "status": "completed",
           "conclusion": "success",
-          "created_at": "2026-12-04T05:29:14Z"
+          "created_at": "2026-12-04T07:14:43Z"
         }
       }
     },
@@ -94,7 +126,7 @@
       ],
       "stars": 0,
       "forks": 0,
-      "pushed_at": "2026-12-04T00:56:11Z",
+      "pushed_at": "2026-12-04T06:33:11Z",
       "open_issues": 0,
       "releases": {
         "count": 1,
@@ -107,7 +139,7 @@
         "last_run": {
           "status": "completed",
           "conclusion": "success",
-          "created_at": "2026-12-04T01:10:32Z"
+          "created_at": "2026-12-04T06:33:16Z"
         }
       }
     },
@@ -125,7 +157,7 @@
       ],
       "stars": 0,
       "forks": 0,
-      "pushed_at": "2026-12-04T00:35:24Z",
+      "pushed_at": "2026-12-04T06:33:07Z",
       "open_issues": 0,
       "releases": {
         "count": 1,
@@ -138,7 +170,7 @@
         "last_run": {
           "status": "completed",
           "conclusion": "success",
-          "created_at": "2026-12-04T00:38:13Z"
+          "created_at": "2026-12-04T06:33:13Z"
         }
       }
     },
@@ -156,7 +188,7 @@
       ],
       "stars": 0,
       "forks": 0,
-      "pushed_at": "2026-12-04T00:29:14Z",
+      "pushed_at": "2026-12-04T06:33:09Z",
       "open_issues": 0,
       "releases": {
         "count": 1,
@@ -169,7 +201,39 @@
         "last_run": {
           "status": "completed",
           "conclusion": "success",
-          "created_at": "2026-12-04T00:30:03Z"
+          "created_at": "2026-12-04T06:33:14Z"
+        }
+      }
+    },
+    {
+      "name": "slopguard",
+      "description": "Detect AI-hallucinated Python package imports before you install them",
+      "language": "Python",
+      "topics": [
+        "ai-safety",
+        "cli",
+        "devtools",
+        "offline-first",
+        "pypi",
+        "python",
+        "slopsquatting"
+      ],
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-12-04T07:13:35Z",
+      "open_issues": 0,
+      "releases": {
+        "count": 1,
+        "latest": {
+          "tag": "v0.1.0",
+          "published_at": "2026-12-04T07:13:36Z"
+        }
+      },
+      "ci": {
+        "last_run": {
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-04T07:13:41Z"
         }
       }
     },
@@ -186,20 +250,24 @@
       ],
       "stars": 0,
       "forks": 0,
-      "pushed_at": "2026-12-04T00:28:57Z",
+      "pushed_at": "2026-12-04T06:48:18Z",
       "open_issues": 0,
       "releases": {
         "count": 0,
         "latest": null
       },
       "ci": {
-        "last_run": null
+        "last_run": {
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-04T06:48:27Z"
+        }
       }
     }
   ],
   "totals": {
-    "repos": 7,
-    "commits_30d": 46,
-    "releases": 4
+    "repos": 9,
+    "commits_30d": 58,
+    "releases": 6
   }
 }
