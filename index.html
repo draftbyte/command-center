@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DraftByte Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="brand">
+    <span class="brand-mark">DB</span>
+    <h1>DraftByte Command Center</h1>
+  </div>
+  <div class="header-meta">
+    <span id="account" class="mono ink-soft">—</span>
+    <span class="clock-chip" title="Local time">🕐 <span id="clock" class="mono">--:--:--</span></span>
+    <span id="data-age" class="age-chip" title="Freshness of GitHub state data">syncing…</span>
+  </div>
+</header>
+
+<main>
+  <section class="canvas-section" aria-labelledby="canvas-title">
+    <div class="section-head">
+      <h2 id="canvas-title">Live Agent Workspace</h2>
+      <div class="legend" role="list" aria-label="Legend">
+        <span role="listitem" class="legend-item"><i class="dot verified"></i> verified</span>
+        <span role="listitem" class="legend-item"><i class="dot inferred"></i> inferred</span>
+        <span role="listitem" class="legend-item"><i class="dot simulated"></i> simulated</span>
+      </div>
+    </div>
+    <div class="canvas-frame">
+      <canvas id="office" aria-label="Isometric agent office canvas"></canvas>
+      <div id="canvas-empty" class="canvas-empty hidden">
+        <p class="empty-title">WORKSPACE EMPTY</p>
+        <p class="mono">No active agent delegations right now.<br>No fake activity is shown — agents appear here only when real events arrive.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="timeline-section" aria-labelledby="timeline-title">
+    <h2 id="timeline-title">Activity Timeline</h2>
+    <p class="ink-soft mono" id="timeline-src">from state.json</p>
+    <ol id="timeline" class="timeline"></ol>
+  </section>
+
+  <section class="catalog-section" aria-labelledby="catalog-title">
+    <h2 id="catalog-title">Project Catalog</h2>
+    <div id="totals" class="totals mono"></div>
+    <div id="catalog" class="catalog"></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p class="mono">DraftByte Command Center — static site, data synced by CI every 5 minutes. Agent states may be inferred from logs, never fabricated live.</p>
+  <p class="mono"><a href="https://github.com/draftbyte">github.com/draftbyte</a></p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

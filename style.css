@@ -1,0 +1,210 @@
+/* ============ Design tokens — neo-brutalist, paper & ink ============ */
+:root {
+  --paper: #faf6ed;
+  --ink: #191713;
+  --ink-soft: #55504a;
+  --violet: #6c4df6;
+  --lime: #d8f34e;
+  --tangerine: #ff8a3d;
+  --pink: #ff6b9a;
+  --charcoal: #201d18;
+  --radius: 16px;
+  --border: 2px solid var(--ink);
+  --shadow: 6px 6px 0 var(--ink);
+  --shadow-sm: 3px 3px 0 var(--ink);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  background-image: radial-gradient(rgba(25,23,19,.13) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  line-height: 1.45;
+}
+
+.mono { font-family: 'Space Mono', monospace; }
+.ink-soft { color: var(--ink-soft); }
+
+a { color: var(--violet); font-weight: 700; text-decoration-thickness: 2px; }
+a:focus-visible, button:focus-visible, canvas:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 3px;
+}
+
+h1, h2 { font-family: 'Archivo Black', sans-serif; text-transform: uppercase; letter-spacing: .02em; margin: 0; }
+h1 { font-size: clamp(1.15rem, 3.5vw, 1.9rem); }
+h2 { font-size: clamp(1rem, 2.5vw, 1.4rem); margin-bottom: .5rem; }
+
+/* ============ Header ============ */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: var(--border);
+  background: var(--lime);
+}
+.brand { display: flex; align-items: center; gap: .75rem; }
+.brand-mark {
+  font-family: 'Archivo Black', sans-serif;
+  background: var(--ink);
+  color: var(--lime);
+  padding: .35rem .55rem;
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
+  display: inline-block;
+}
+.header-meta { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; font-size: .8rem; }
+.clock-chip, .age-chip {
+  border: var(--border);
+  background: var(--paper);
+  border-radius: 999px;
+  padding: .3rem .7rem;
+  box-shadow: var(--shadow-sm);
+}
+.age-chip[data-stale="true"] { background: var(--tangerine); }
+.age-chip[data-stale="false"] { background: var(--paper); }
+.age-chip[data-fresh="true"] { background: var(--pink); }
+
+/* ============ Layout ============ */
+main { max-width: 1080px; margin: 0 auto; padding: 1.25rem; display: grid; gap: 2rem; }
+.section-head { display: flex; flex-wrap: wrap; gap: .75rem; align-items: baseline; justify-content: space-between; }
+
+.legend { display: flex; gap: .75rem; flex-wrap: wrap; font-size: .78rem; }
+.legend-item { display: inline-flex; align-items: center; gap: .3rem; font-family: 'Space Mono', monospace; }
+.dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 2px solid var(--ink); }
+.dot.verified { background: var(--lime); }
+.dot.inferred { background: var(--paper); }
+.dot.simulated { background: var(--tangerine); border-style: dashed; }
+
+/* ============ Canvas ============ */
+.canvas-frame {
+  position: relative;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--charcoal);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+#office { display: block; width: 100%; height: 60vh; min-height: 340px; touch-action: none; }
+.canvas-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--paper);
+  padding: 1rem;
+}
+.canvas-empty .empty-title { font-family: 'Archivo Black', sans-serif; font-size: 1.3rem; color: var(--lime); margin: 0 0 .5rem; }
+.canvas-empty p { max-width: 32rem; font-size: .85rem; }
+.hidden { display: none !important; }
+
+/* ============ Timeline ============ */
+.timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
+.timeline li {
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+  padding: .7rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem .9rem;
+  align-items: baseline;
+  font-size: .88rem;
+}
+.timeline .tl-when { color: var(--ink-soft); font-family: 'Space Mono', monospace; font-size: .75rem; }
+.timeline .tl-repo { font-family: 'Space Mono', monospace; background: var(--lime); border: 2px solid var(--ink); border-radius: 999px; padding: .05rem .55rem; font-size: .75rem; }
+.timeline .tl-kind { font-family: 'Archivo Black', sans-serif; font-size: .72rem; text-transform: uppercase; }
+
+/* ============ Catalog ============ */
+.totals { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; font-size: .78rem; }
+.totals span { border: var(--border); background: var(--paper); border-radius: 999px; padding: .25rem .7rem; box-shadow: var(--shadow-sm); }
+.totals span b { font-family: 'Archivo Black', sans-serif; }
+
+.catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; }
+.repo-card {
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  padding: 1rem 1.1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+  transition: transform .12s ease;
+}
+.repo-card:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--ink); }
+.repo-card h3 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 1.02rem; }
+.repo-card h3 a { color: var(--ink); text-decoration: none; }
+.repo-card h3 a:hover { color: var(--violet); }
+.repo-card .desc { color: var(--ink-soft); font-size: .85rem; margin: 0; min-height: 2.4em; }
+.repo-card .meta { display: flex; flex-wrap: wrap; gap: .4rem; font-size: .75rem; }
+
+.chip, .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: .12rem .55rem;
+  font-family: 'Space Mono', monospace;
+  font-size: .72rem;
+}
+.chip.lang { background: var(--pink); }
+.pill.ci-pass { background: var(--lime); }
+.pill.ci-fail { background: var(--tangerine); }
+.pill.ci-none { background: var(--paper); color: var(--ink-soft); }
+.chip.topics { background: var(--paper); color: var(--ink-soft); }
+.chip.stars { background: var(--lime); }
+.release-line { font-size: .75rem; font-family: 'Space Mono', monospace; color: var(--ink-soft); }
+
+/* Status badges for agents (reused on canvas overlays / timeline) */
+.badge-status {
+  border: var(--border);
+  border-radius: 6px;
+  padding: .1rem .45rem;
+  font-family: 'Space Mono', monospace;
+  font-size: .72rem;
+  display: inline-block;
+}
+.badge-fidelity-verified { background: var(--lime); }
+.badge-fidelity-inferred { background: var(--paper); }
+.badge-fidelity-simulated { background: transparent; border-style: dashed; color: var(--ink-soft); }
+
+/* ============ Footer ============ */
+.site-footer {
+  border-top: var(--border);
+  padding: 1.25rem;
+  text-align: center;
+  font-size: .75rem;
+  color: var(--ink-soft);
+  display: grid;
+  gap: .3rem;
+}
+
+/* ============ Responsive — no overflow at 390px ============ */
+@media (max-width: 480px) {
+  main { padding: .9rem; gap: 1.4rem; }
+  .site-header { padding: .8rem 1rem; }
+  .header-meta { font-size: .72rem; }
+  #office { height: 48vh; min-height: 280px; }
+  .catalog { grid-template-columns: 1fr; }
+  .timeline li { padding: .6rem .75rem; }
+}
+/* Fixed-width layout containers are avoided entirely; canvas resizes via JS. */
+
+/* ============ Motion safety ============ */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

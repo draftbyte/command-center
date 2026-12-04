@@ -1,0 +1,43 @@
+{
+  "repos": [
+    {
+      "name": "commandcenter",
+      "description": "Personal GitHub Command Center & Live AI Agent Workspace",
+      "language": "JavaScript",
+      "topics": ["dashboard", "agents"],
+      "stars": 3,
+      "forks": 0,
+      "pushed_at": "2026-12-03T10:00:00Z",
+      "open_issues": 2,
+      "releases": {"count": 1, "latest": {"tag": "v0.1.0", "published_at": "2026-12-02T09:00:00Z"}},
+      "ci": {"last_run": {"status": "completed", "conclusion": "success", "created_at": "2026-12-03T09:30:00Z"}}
+    },
+    {
+      "name": "draftbyte-cli",
+      "description": "CLI companion for DraftByte",
+      "language": "Python",
+      "topics": ["cli"],
+      "stars": 7,
+      "forks": 1,
+      "pushed_at": "2026-12-01T18:20:00Z",
+      "open_issues": 0,
+      "releases": {"count": 0, "latest": null},
+      "ci": {"last_run": {"status": "completed", "conclusion": "failure", "created_at": "2026-12-01T19:00:00Z"}}
+    },
+    {
+      "name": "agents-worker",
+      "description": null,
+      "language": null,
+      "topics": [],
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": null,
+      "open_issues": 1,
+      "releases": {"count": 0, "latest": null},
+      "ci": {"last_run": null}
+    }
+  ],
+  "account": {"login": "draftbyte", "name": "DraftByte"},
+  "commits_30d": 14,
+  "_fixed_generated_at": "2026-12-03T12:00:00Z"
+}
