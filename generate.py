@@ -68,6 +68,8 @@ def _fetch_all_pages(path, token, limit=10):
     items = []
     for page in range(1, limit + 1):
         data, _, status = _github_request(f"{GITHUB_API}{path}{'&' if '?' in path else '?'}per_page={PER_PAGE}&page={page}", token)
+        if isinstance(data, dict):  # list-wrapping endpoints (check-runs, runs, ...)
+            data = data.get("check_runs") or data.get("workflow_runs") or data.get("workflows")
         if status != 200 or not isinstance(data, list) or not data:
             break
         items.extend(data)
@@ -94,6 +96,23 @@ def _commit_events_30d(token):
     return count
 
 
+def _commits_30d_per_repo(token, raw_repos):
+    """Count pushes in the last 30 days by querying each repo's commits (public)."""
+    import datetime
+    cutoff = (datetime.datetime.now(datetime.timezone.utc)
+              - datetime.timedelta(days=30)).isoformat().replace("+00:00", "Z")
+    total = 0
+    for repo in raw_repos:
+        name = repo.get("name", "")
+        if not name:
+            continue
+        commits = _fetch_all_pages(
+            f"/repos/{GITHUB_ACCOUNT}/{name}/commits?since={cutoff}", token, limit=1,
+        )
+        total += len(commits)
+    return total
+
+
 def build_repo_entry(repo, token):
     name = repo.get("name", "")
     entry = {
@@ -116,13 +135,28 @@ def build_repo_entry(repo, token):
             "tag": latest.get("tag_name"),
             "published_at": latest.get("published_at"),
         }
-    runs = _fetch_all_pages(f"/repos/{GITHUB_ACCOUNT}/{name}/actions/runs", token, limit=1)
-    if runs:
-        run = runs[0]
+    # CI: check-runs for the default branch (public data, readable cross-repo),
+    # falling back to the Actions runs endpoint when available.
+    default_branch = repo.get("default_branch") or "main"
+    checks = _fetch_all_pages(
+        f"/repos/{GITHUB_ACCOUNT}/{name}/commits/{default_branch}/check-runs", token, limit=1,
+    )
+    if not checks:
+        runs = _fetch_all_pages(f"/repos/{GITHUB_ACCOUNT}/{name}/actions/runs", token, limit=1)
+        if runs:
+            run = runs[0]
+            entry["ci"]["last_run"] = {
+                "status": run.get("status"),
+                "conclusion": run.get("conclusion"),
+                "created_at": run.get("created_at"),
+            }
+            return entry
+    if checks:
+        run = checks[0]
         entry["ci"]["last_run"] = {
             "status": run.get("status"),
             "conclusion": run.get("conclusion"),
-            "created_at": run.get("created_at"),
+            "created_at": run.get("started_at"),
         }
     return entry
 
@@ -136,7 +170,9 @@ def build_state(token, repos_data=None):
         repos = [build_repo_entry(r, token) for r in raw_repos]
     else:
         repos = [build_repo_entry(r, token) for r in repos_data]
-    commits_30d = _commit_events_30d(token) if repos_data is None else 0
+    commits_30d = (
+        _commits_30d_per_repo(token, raw_repos) if repos_data is None else 0
+    )
     release_count = sum(r["releases"]["count"] for r in repos)
     return {
         "schema": STATE_SCHEMA,
